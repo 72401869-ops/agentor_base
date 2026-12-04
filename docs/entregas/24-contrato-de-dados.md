@@ -37,6 +37,6 @@
 
 ## Fora do escopo desta task
 
-- Implementar as propostas P1 a P3 no código: só depois que as frentes decidirem.
+- Implementar as propostas P1 a P5 no código: só depois que as frentes decidirem.
 - Corrigir as pendências de código C1 (`documentId` com `/` no Windows) e C2 (mensagem de falha sem caminho absoluto).
 - Tool `read_document`: task #41.
