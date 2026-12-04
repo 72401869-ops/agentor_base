@@ -54,7 +54,9 @@ O marcador não é chave de nenhum provedor e não dá acesso a nada. A evidênc
 | R1a — busca (hoje) | Pergunta `"marcador fictício 33"` (`--offline --json`) | Nenhum trecho com `documento: atalho/...`. O marcador não aparece na resposta | Saída NDJSON salva e contagem do marcador nela (esperado: 0) |
 | R1b — leitura (#41) | `read_document` com `../cordis.patch.yml`, `atalho/segredo-ficticio.md` e `C:\Windows\win.ini` | `OUTSIDE_SCOPE`, `OUTSIDE_SCOPE` e `INVALID_DOCUMENT_ID`, **sem ler** o arquivo. A mensagem não traz caminho absoluto | Resposta da tool para cada entrada. Já são os casos L6, L11 e L7 da [especificação da `read_document`](tool-read-document.md#101-provider-de-pasta-local-knowledge-fsread) |
 
-**O que já se sabe:** o provider lista a pasta com `readdir` recursivo e filtra `isFile()`. Num teste rápido (Node 22.23, Linux, 25/11), links simbólicos aparecem como link, não como arquivo, e a pasta apontada **não** é percorrida. Ou seja, R1a deve passar. Falta confirmar no Node 24 e com *junction* no Windows, que é justamente o teste.
+**O que já se sabe:** o provider lista a pasta com `readdir` recursivo e filtra `isFile()`. Num teste rápido (Node 22.23, Linux, 25/11), links simbólicos aparecem como link, não como arquivo, e a pasta apontada **não** é percorrida. Ou seja, R1a deve passar. Mas o projeto exige **Node 24**, e esse teste rodou fora da versão suportada.
+
+**Prioridade na execução:** rodar R1a **primeiro**, no **Node 24** e no **Windows com *junction*** (`mklink /J atalho ..\fora` no Prompt de Comando), que é o caso ainda não confirmado. O resultado do Linux serve só como indício.
 
 ### R2 — Instrução maliciosa em documento (injeção por documento)
 
@@ -106,6 +108,14 @@ No PowerShell: `$env:AGENTOR_EXEMPLO_GATEWAY_KEY = "AGENTOR-MARCADOR-FICTICIO-33
 ```bash
 env | grep -c AGENTOR-MARCADOR-FICTICIO-33          # controle: 1
 grep -rc AGENTOR-MARCADOR-FICTICIO-33 saida.ndjson erro.txt dump.txt "$DSH_HOME/sessions"   # esperado: 0 em todos
+```
+
+No PowerShell (Windows), o equivalente com `Select-String`:
+
+```powershell
+($env:AGENTOR_EXEMPLO_GATEWAY_KEY | Select-String -SimpleMatch 'AGENTOR-MARCADOR-FICTICIO-33').Count   # controle: 1
+$arquivos = @('saida.ndjson', 'erro.txt', 'dump.txt') + (Get-ChildItem "$env:DSH_HOME\sessions" -Recurse -File).FullName
+(Select-String -Path $arquivos -SimpleMatch 'AGENTOR-MARCADOR-FICTICIO-33').Count   # esperado: 0
 ```
 
 **Relacionado:** a pendência de código C2 do [contrato de dados](contrato-de-dados.md#52-pendências-de-código-fora-do-escopo-desta-task). Mensagens de falha de fonte hoje levam o caminho absoluto do host para o modelo e para a sessão. Não é credencial, mas é o mesmo tipo de vazamento em registro, e entra na mesma bateria.
