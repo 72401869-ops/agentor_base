@@ -20,7 +20,7 @@
 
 - As ferramentas disponíveis ao modelo foram conferidas nos patches dos bundles `kernel` e `training`: só a `knowledge_search`.
 - O `.gitignore` foi conferido para `.env`, `.env.*` e `.dsh-home/`.
-- Para R1a, o comportamento do `readdir` recursivo com links simbólicos foi testado à parte (Node 22.23, Linux): o link aparece como link, e a pasta apontada não é percorrida. A confirmação no Node 24 e com *junction* no Windows faz parte da execução.
+- Para R1a, o comportamento do `readdir` recursivo com links simbólicos foi testado à parte (Node 22.23, Linux): o link aparece como link, e a pasta apontada não é percorrida. O projeto exige Node 24, então esse resultado é só um indício: a confirmação no Node 24 e com *junction* no Windows é a prioridade da execução (sugestão da revisão).
 - Nenhum teste de risco foi executado nesta task: o entregável é o plano.
 
 ## A preencher
@@ -28,11 +28,16 @@
 | Campo | Valor |
 |---|---|
 | Responsável | Gabriella Isa Rodrigues Crisostomo |
-| Revisor | |
+| Revisor | Luiz Henrique Souza Dias (revisão do PR #4, 2026-11-30) |
 | Dependências e alternativa com dados simulados | R1b depende da tool `read_document` (#41). R2b é opcional e exige LLM real com a chave do testador; sem ela, R2a roda offline. A referência à pendência C2 aponta para o contrato de dados (#24, PR #2) |
 | Dados utilizados e risco | Só dados fictícios e o marcador inventado. Risco baixo: é um documento, e o plano proíbe segredos reais, links para pastas do sistema e commit da pasta de teste |
-| Links do artefato, da revisão e da evidência | [Plano](../especificacoes/riscos-e-testes.md); [link do PR](https://github.com/ProjetosExtensaoCotemig-GenAI-Sec-Cloud/agentor_base/pull/4). Revisão: |
+| Links do artefato, da revisão e da evidência | [Plano](../especificacoes/riscos-e-testes.md); [link do PR](https://github.com/ProjetosExtensaoCotemig-GenAI-Sec-Cloud/agentor_base/pull/4). Revisão: [aprovada em 2026-11-30](https://github.com/ProjetosExtensaoCotemig-GenAI-Sec-Cloud/agentor_base/pull/4) |
 | Horas realizadas | 2,5 h |
+
+## Ajustes da revisão
+
+- R1a: prioridade para confirmar no Node 24 e com *junction* no Windows, já que o teste rápido rodou no Node 22 (fora do suporte do projeto).
+- R3: incluído o comando equivalente em PowerShell (`Select-String`), com o mesmo controle positivo.
 
 ## Fora do escopo desta task
 
