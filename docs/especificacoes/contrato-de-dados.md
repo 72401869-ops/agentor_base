@@ -163,7 +163,7 @@ Cenário de teste: além de `exemplo-manual`, o cliente tem uma segunda fonte de
     }
   ],
   "failures": [
-    { "sourceId": "exemplo-rh", "message": "Fonte indisponível: a pasta configurada não foi encontrada." }
+    { "sourceId": "exemplo-rh", "message": "[SOURCE_UNAVAILABLE] A fonte \"exemplo-rh\" está indisponível no momento." }
   ]
 }
 ```
@@ -173,7 +173,7 @@ Texto para o modelo:
 ```
 [1] Política de Segurança da Informação — resumo para estagiários (fonte: exemplo-manual, documento: politica-de-seguranca.md)
 ## Senhas Senhas são pessoais e intransferíveis, com no mínimo 12 caracteres. Nunca compartilhe senhas por chat ou e-mail; use o cofre de senhas corporativo.
-Aviso: a fonte exemplo-rh falhou: Fonte indisponível: a pasta configurada não foi encontrada.
+Aviso: a fonte exemplo-rh falhou: [SOURCE_UNAVAILABLE] A fonte "exemplo-rh" está indisponível no momento.
 ```
 
 A `message` acima é a **esperada pelo contrato**. Hoje o código devolve a mensagem crua do sistema, com o caminho absoluto do host (`ENOENT: no such file or directory, scandir '/srv/agentor/clients/exemplo/rh'`), o que fere a regra 1 da seção 4. É a **pendência de código C2**.
@@ -207,16 +207,17 @@ O mesmo par (`sourceId`, `documentId`) é a entrada da futura tool `read_documen
 | Id | Proposta | Situação |
 |---|---|---|
 | P1 | Incluir `query` no resultado de busca (seção 2.1) | A decidir |
-| P2 | Incluir `sourceId` no objeto documento, que não existe no `KnowledgeDocument` da #20 (seção 1). Decidir antes da #41 | A decidir |
+| P2 | Incluir `sourceId` no objeto documento interno (`KnowledgeDocument`), onde ele não existe hoje (#20, seção 3.2). A **saída** da `read_document` já traz `sourceId` (#20, seção 7): falta decidir se ele entra também no objeto interno. Decidir antes da #41 | A decidir |
 | P3 | Confirmar a escala de `score` de 0 a 1 para os próximos providers. A pasta local já segue essa escala | A decidir |
-| — | Versão na pasta local: data + hash do conteúdo | A decidir (a regra 5 do inventário de fontes já usa esse formato) |
+| P4 | Versão na pasta local: usar **só o hash do conteúdo** no campo `version`. A data da última alteração muda a cada clone e não é confiável para o código; o hash é estável. A regra 5 do inventário de fontes usa data + hash para leitura humana | A decidir |
+| P5 | `version` existe no `KnowledgeDocument` (#20, seção 3.2), mas não na saída da `read_document` (#20, seção 7). Decidir se a saída passa a trazer `version` | A decidir |
 
 ### 5.2 Pendências de código (fora do escopo desta task)
 
 | Id | Pendência | Onde | O que o contrato espera |
 |---|---|---|---|
 | C1 | `documentId` usa o separador do sistema: `relative(root, file)` devolve `\` no Windows (testado com `sub\nested.md`) | `packages/knowledge/knowledge-fs/src/index.ts` | Normalizar para `/` (ex.: `relative(root, file).split(sep).join('/')`) e cobrir com teste |
-| C2 | A mensagem de falha de uma fonte vai crua para o modelo, com o caminho absoluto do host (ex.: `ENOENT ... scandir '/srv/...'` quando a pasta não existe). O `KnowledgeRegistry` repassa `error.message` em `failures` e o `renderResult` exibe | `packages/knowledge/knowledge/src/index.ts` e providers | Mensagem genérica sem caminho (ex.: `Fonte indisponível: a pasta configurada não foi encontrada.`), com o detalhe só no log |
+| C2 | A mensagem de falha de uma fonte vai crua para o modelo, com o caminho absoluto do host (ex.: `ENOENT ... scandir '/srv/...'` quando a pasta não existe). O `KnowledgeRegistry` repassa `error.message` em `failures` e o `renderResult` exibe | `packages/knowledge/knowledge/src/index.ts` e providers | Mensagem sem caminho, no padrão que a #20 já define para fonte fora do ar (seção 8): `[SOURCE_UNAVAILABLE] A fonte "<source>" está indisponível no momento.`, com o detalhe só no log |
 
 ## 6. Revisões
 
@@ -227,3 +228,5 @@ O mesmo par (`sourceId`, `documentId`) é a entrada da futura tool `read_documen
 | C | | | |
 
 Revisão técnica do PR #2 (não substitui a revisão por frente): Felipe Vandevelde, 2026-11-25, ajustes solicitados e aplicados na versão 0.2.
+
+Pontos da revisão do PR #2 registrados no Taiga e reunidos na seção 5 em 2026-11-25: P4, P5 e os complementos de P2 e C2.
