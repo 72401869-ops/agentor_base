@@ -17,7 +17,7 @@ Um documento é um item de uma fonte autorizada, como um arquivo Markdown na pas
 | `documentId` | texto | sim | **Identificador** estável do documento dentro da fonte. Na pasta local, é o caminho relativo à raiz da fonte, **sempre com `/`** (ex.: `manual-do-estagiario.md`, `sub/nested.md`). **Pendência de código C1:** no Windows, o provider ainda devolve `\` em subpastas |
 | `title` | texto | sim | **Título** legível: o primeiro título Markdown (`# ...`) ou, sem ele, o `documentId` |
 | `content` | texto | sim | **Texto** do documento, em UTF-8 |
-| `version` | texto | não | **Versão**, quando a fonte tiver. Na pasta local, segue a regra 5 do [inventário](../fontes/inventario-de-fontes.md#3-regras): data da última alteração + os 12 primeiros caracteres do SHA-256 do arquivo. Em fontes remotas: ETag, revisão ou data de modificação |
+| `version` | texto | não | **Versão**, quando a fonte tiver. Na pasta local, segue a regra 5 do [inventário](../fontes/inventario-de-fontes.md#3-regras): data da última alteração + os 12 primeiros caracteres do SHA-256 do arquivo. Em fontes remotas: ETag, revisão ou data de modificação. **Proposta P4:** na pasta local, usar só o hash do conteúdo |
 
 A identidade de um documento é o **par `sourceId` + `documentId`**. O `documentId` sozinho pode se repetir em fontes diferentes.
 
@@ -229,4 +229,4 @@ O mesmo par (`sourceId`, `documentId`) é a entrada da futura tool `read_documen
 
 Revisão técnica do PR #2 (não substitui a revisão por frente): Felipe Vandevelde, 2026-11-25, ajustes solicitados e aplicados na versão 0.2.
 
-Pontos da revisão do PR #2 registrados no Taiga e reunidos na seção 5 em 2026-11-25: P4, P5 e os complementos de P2 e C2.
+Pontos da revisão do PR #2 registrados no Taiga em 2026-11-25 e reunidos na seção 5 em 2026-12-04: P4, P5 e os complementos de P2 e C2.
